@@ -1,0 +1,43 @@
+[
+  {"category":"工具/效率","name":"Notion","position":"全能文档协作工具","strength":"灵活自定义、生态强、数据库视图丰富","weakness":"学习成本高、个人用太重、中文搜索弱","keywords":["文档","协作","项目管理","笔记","知识库"]},
+  {"category":"工具/效率","name":"飞书文档","position":"企业协作文档","strength":"国内深度集成、飞书生态联动","weakness":"海外不足、绑定飞书体系","keywords":["文档","企业","协作","办公"]},
+  {"category":"工具/效率","name":"石墨文档","position":"轻量在线文档","strength":"简洁快速、上手零门槛","weakness":"功能深度不足、无项目管理","keywords":["文档","在线","轻量","表格"]},
+  {"category":"工具/效率","name":"语雀","position":"知识库文档","strength":"结构化强、适合团队知识沉淀","weakness":"协作弱、偏向阅读而非编辑","keywords":["知识库","文档","团队","结构化"]},
+
+  {"category":"AI/智能","name":"ChatGPT","position":"通用AI对话","strength":"灵活强大、多场景覆盖","weakness":"无结构化输出、无领域定制","keywords":["AI","对话","通用","写作","分析"]},
+  {"category":"AI/智能","name":"Claude","position":"通用AI助手","strength":"长文本分析强、深度推理","weakness":"无垂直场景定制","keywords":["AI","长文本","分析","助手"]},
+  {"category":"AI/智能","name":"文心一言","position":"百度AI助手","strength":"中文理解好、百度生态","weakness":"生态封闭、海外弱","keywords":["AI","中文","百度","助手"]},
+  {"category":"AI/智能","name":"Kimi","position":"长文本AI助手","strength":"超长上下文、文件处理","weakness":"无垂直场景、输出结构弱","keywords":["AI","长文本","文件","阅读"]},
+
+  {"category":"社交/社区","name":"小红书","position":"生活方式社区","strength":"种草转化强、用户活跃度高","weakness":"内容门槛高、算法依赖","keywords":["社交","社区","种草","分享","生活方式"]},
+  {"category":"社交/社区","name":"知乎","position":"问答社区","strength":"深度内容、专业人群","weakness":"商业化难、增长放缓","keywords":["问答","社区","深度","专业"]},
+  {"category":"社交/社区","name":"豆瓣","position":"兴趣社区","strength":"用户粘性高、内容质量好","weakness":"增长缓慢、商业化保守","keywords":["兴趣","社区","书影音","评分"]},
+  {"category":"社交/社区","name":"即刻","position":"年轻人兴趣社区","strength":"氛围好、圈子文化强","weakness":"规模小、出圈难","keywords":["社区","兴趣","圈子","年轻人"]},
+
+  {"category":"电商/交易","name":"闲鱼","position":"二手交易平台","strength":"C2C流量大、品类丰富","weakness":"信任体系弱、假货风险","keywords":["二手","交易","C2C","闲置"]},
+  {"category":"电商/交易","name":"拼多多","position":"社交电商","strength":"低价心智强、拼团裂变","weakness":"品牌形象、品质争议","keywords":["电商","低价","拼团","社交"]},
+  {"category":"电商/交易","name":"得物","position":"潮流电商","strength":"正品心智、鉴定体系","weakness":"品类受限、价格偏高","keywords":["潮流","电商","鉴定","正品"]},
+  {"category":"电商/交易","name":"美团","position":"本地生活平台","strength":"配送网络强、品类全覆盖","weakness":"高佣金、商家关系紧张","keywords":["本地生活","外卖","配送","到店"]},
+
+  {"category":"内容/媒体","name":"抖音","position":"短视频平台","strength":"算法推荐强、用户时长长","weakness":"内容同质化、创作者内卷","keywords":["短视频","算法","内容","娱乐"]},
+  {"category":"内容/媒体","name":"B站","position":"中视频社区","strength":"内容质量高、UP主生态","weakness":"商业化节奏慢、盈利压力","keywords":["视频","弹幕","社区","UP主"]},
+  {"category":"内容/媒体","name":"公众号","position":"微信内容生态","strength":"社交分发强、私域流量","weakness":"算法推荐弱、新号难起","keywords":["内容","微信","私域","推送"]},
+  {"category":"内容/媒体","name":"小宇宙","position":"播客平台","strength":"社区氛围好、用户忠诚","weakness":"规模小、音频场景局限","keywords":["播客","音频","社区","订阅"]},
+
+  {"category":"游戏/娱乐","name":"羊了个羊","position":"超休闲社交游戏","strength":"社交裂变极强、低门槛","weakness":"留存差、玩法单一","keywords":["游戏","休闲","社交","裂变","小游戏"]},
+  {"category":"游戏/娱乐","name":"蛋仔派对","position":"派对游戏","strength":"UGC生态、社交属性强","weakness":"原创性争议、竞争激烈","keywords":["游戏","派对","UGC","社交"]},
+  {"category":"游戏/娱乐","name":"原神","position":"开放世界RPG","strength":"品质极致、长线运营","weakness":"门槛高、时间投入大","keywords":["游戏","开放世界","RPG","抽卡"]},
+  {"category":"游戏/娱乐","name":"王者荣耀","position":"MOBA手游","strength":"社交关系链、赛事生态","weakness":"用户疲劳期、赛道拥挤","keywords":["游戏","MOBA","竞技","社交"]},
+
+  {"category":"教育/培训","name":"多邻国","position":"语言学习App","strength":"游戏化设计、打卡机制强","weakness":"深度不足、应试弱","keywords":["教育","语言","学习","打卡","游戏化"]},
+  {"category":"教育/培训","name":"得到","position":"知识服务平台","strength":"内容品质高、IP效应强","weakness":"增长放缓、付费意愿降","keywords":["知识","付费","课程","听书"]},
+  {"category":"教育/培训","name":"学而思","position":"K12教育科技","strength":"教研体系成熟、品牌信任","weakness":"政策风险、转型压力","keywords":["教育","K12","培训","在线"]},
+
+  {"category":"医疗/健康","name":"丁香园","position":"医生社区+健康内容","strength":"专业性强、医生资源","weakness":"C端产品弱、商业化难","keywords":["医疗","健康","医生","专业"]},
+  {"category":"医疗/健康","name":"Keep","position":"运动健身App","strength":"课程体系完善、社区活跃","weakness":"变现难、竞争激烈","keywords":["健身","运动","健康","课程"]},
+  {"category":"医疗/健康","name":"平安好医生","position":"在线医疗平台","strength":"保险联动、线下资源","weakness":"问诊体验一般、信任度","keywords":["医疗","在线问诊","保险","健康"]},
+
+  {"category":"金融/科技","name":"支付宝","position":"数字生活平台","strength":"用户基数大、信任度高","weakness":"功能臃肿、社交尝试失败","keywords":["支付","金融","理财","生活"]},
+  {"category":"金融/科技","name":"微信支付","position":"社交支付","strength":"社交关系链、小程序生态","weakness":"理财功能弱、侧重支付","keywords":["支付","社交","小程序","红包"]},
+  {"category":"金融/科技","name":"雪球","position":"投资交流社区","strength":"投资内容深度、用户粘性","weakness":"市场波动敏感、用户群窄","keywords":["投资","社区","股票","基金"]}
+]

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI PRD Agent · 产品架构图集</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#f5f5f5; color:#333; padding:40px 20px; }
+.container { max-width:1100px; margin:0 auto; }
+h1 { text-align:center; font-size:24px; margin-bottom:8px; }
+h1 span { color:#ea580c; }
+.subtitle { text-align:center; color:#888; font-size:13px; margin-bottom:40px; }
+.diagram-card { background:#fff; border-radius:12px; padding:28px; margin-bottom:28px; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+.diagram-card h2 { font-size:16px; margin-bottom:6px; color:#1a1a1a; }
+.diagram-card .desc { font-size:12px; color:#999; margin-bottom:18px; }
+.mermaid { display:flex; justify-content:center; overflow-x:auto; }
+.mermaid svg { max-width:100%; }
+.footer { text-align:center; font-size:11px; color:#aaa; margin-top:40px; }
+.btn-row { text-align:center; margin-bottom:32px; }
+button { padding:8px 18px; border:1px solid #ddd; border-radius:6px; background:#fff; font-size:13px; cursor:pointer; margin:0 4px; }
+button:hover { border-color:#ea580c; color:#ea580c; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1><span>AI PRD + 竞品分析 Agent</span> · 产品架构图集</h1>
+  <p class="subtitle">项目3 完整设计文档 · 截图即可用于面试材料</p>
+
+  <div class="btn-row">
+    <button onclick="screenshot()">📸 截图所有图</button>
+    <span style="font-size:12px;color:#999;margin-left:8px">或右键单张图 → 复制图像</span>
+  </div>
+
+  <!-- 图1: 系统架构图 -->
+  <div class="diagram-card" id="diag1">
+    <h2>1. 系统架构图</h2>
+    <p class="desc">四层架构：前端层 → 数据层 → AI层 → 输出层。实线=已实现，虚线=v1.0计划</p>
+    <div class="mermaid">
+graph TB
+    subgraph Frontend["前端层 index.html"]
+        A["用户输入框"] --> B["Agent 引擎"]
+        B --> C["结果渲染器"]
+    end
+
+    subgraph Data["数据层"]
+        D["competitors.json<br/>35个竞品 · 9大领域"]
+        E["联网搜索 API<br/>Brave Search · 未来接入"]
+        style E stroke-dasharray: 5 5
+    end
+
+    subgraph AI["AI层 未来接入"]
+        F["Claude API<br/>语义拆解+差异化分析"]
+        G["Embedding 模型<br/>语义竞品匹配"]
+        H["Output Parser<br/>PRD 格式校验"]
+        style AI fill:#fef3c7,stroke-dasharray: 5 5
+        style F stroke-dasharray: 5 5
+        style G stroke-dasharray: 5 5
+        style H stroke-dasharray: 5 5
+    end
+
+    subgraph Output["输出层"]
+        I["结构化 PRD"]
+        J["竞品速览表"]
+        K["差异化分析"]
+    end
+
+    A -->|"产品描述"| B
+    B -->|"Step2 搜索"| D
+    B -.->|"v1.0"| E
+    B -.->|"v1.0"| F
+    B -.->|"v1.0"| G
+    B --> C
+    C --> I & J & K
+
+    style A fill:#fb923c,color:#000
+    style B fill:#ea580c,color:#fff
+    style D fill:#1e293b,color:#e2e8f0
+    style E fill:#1e293b,color:#94a3b8
+    style I fill:#166534,color:#86efac
+    style J fill:#166534,color:#86efac
+    style K fill:#166534,color:#86efac
+    </div>
+  </div>
+
+  <!-- 图2: 核心流程图 -->
+  <div class="diagram-card" id="diag2">
+    <h2>2. 核心流程图</h2>
+    <p class="desc">用户操作流程 + 4步Agent执行。菱形=判断节点，圆角=操作</p>
+    <div class="mermaid">
+flowchart TD
+    Start(["用户打开页面"]) --> Input["输入一句话产品描述"]
+    Input --> Run{"点击运行 Agent?"}
+    Run -->|"是"| S1["Step1 产品拆解<br/>提取用户/场景/痛点"]
+    Run -->|"否, 继续编辑"| Input
+
+    S1 --> S2["Step2 竞品搜索<br/>加载JSON → 关键词匹配"]
+    S2 --> S2Check{"匹配到竞品?"}
+    S2Check -->|"是 ≥1个"| S2A["取 Top4 竞品"]
+    S2Check -->|"否 0个"| S2B["提示: 蓝海机会"]
+
+    S2A --> S3
+    S2B --> S3
+
+    S3["Step3 差异化分析<br/>提取短板 → 找缝隙 → 定位"]
+    S3 --> S4["Step4 PRD 生成<br/>填充模板 + 推断指标 + 标注风险"]
+    S4 --> Result["展示完整 PRD + 竞品表"]
+
+    Result --> Review{"用户审核?"}
+    Review -->|"满意"| Copy["复制PRD, 用于评审"]
+    Review -->|"不满意, 修改描述"| Input
+
+    Copy --> End(["结束"])
+
+    style Start fill:#166534,color:#86efac
+    style End fill:#166534,color:#86efac
+    style S1 fill:#fb923c,color:#000
+    style S2 fill:#fb923c,color:#000
+    style S3 fill:#fb923c,color:#000
+    style S4 fill:#fb923c,color:#000
+    style Result fill:#ea580c,color:#fff
+    style Copy fill:#166534,color:#86efac
+    </div>
+  </div>
+
+  <!-- 图3: 时序图 -->
+  <div class="diagram-card" id="diag3">
+    <h2>3. 时序图</h2>
+    <p class="desc">一次完整请求的交互过程。虚线=v1.0升级。5条泳道，从上到下20步</p>
+    <div class="mermaid">
+sequenceDiagram
+    actor PM as PM用户
+    participant UI as 前端页面
+    participant Agent as Agent引擎
+    participant Data as 数据层
+    participant Cloud as AI/搜索层
+
+    PM->>UI: 输入"面向独立开发者的项目管理工具"
+    PM->>UI: 点击运行 Agent
+
+    Note over UI,Agent: Step 1: 产品拆解
+    UI->>Agent: productDeconstruct(input)
+    Agent->>Agent: 正则提取用户/场景/痛点
+    Agent-->>UI: {user:"独立开发者", scene:"管理多项目"}
+
+    Note over UI,Data: Step 2: 竞品搜索
+    UI->>Agent: competitorSearch(step1)
+    Agent->>Data: fetch('competitors.json')
+    Data-->>Agent: 35条竞品数据
+    Agent->>Agent: 关键词匹配打分排序
+    Agent-->>UI: [Notion, 石墨文档, 飞书文档, 语雀]
+
+    Note over UI,Agent: Step 3: 差异化分析
+    UI->>Agent: differentiation(step1, step2)
+    Agent->>Agent: 提取竞品短板<br/>生成差异化定位
+    Agent-->>UI: {gap:"竞品太重", angle:"轻量单人友好"}
+
+    Note over UI,Agent: Step 4: PRD 生成
+    UI->>Agent: generatePRD(input, steps)
+    Agent->>Agent: 填充PRD模板
+    Agent-->>UI: 完整 PRD 结构
+
+    UI->>PM: 展示完整 PRD + 竞品表
+
+    Note over Agent,Cloud: v1.0 升级路径
+    Agent-->>Cloud: 联网搜索竞品数据
+    Cloud-->>Agent: 实时竞品信息
+    Agent-->>Cloud: 调用 Claude API 做语义拆解
+    Cloud-->>Agent: 深度分析结果
+    </div>
+  </div>
+
+  <!-- 图4: 数据流图 -->
+  <div class="diagram-card" id="diag4">
+    <h2>4. 数据流图</h2>
+    <p class="desc">从输入到输出的数据形态变化。JSON → 对象 → 数组 → HTML</p>
+    <div class="mermaid">
+flowchart LR
+    A["输入<br/>String<br/>一句话描述"] --> B1["拆解<br/>Object<br/>{user, scene, pain}"]
+
+    B1 --> C1["搜索<br/>competitors.json<br/>35条 × 4字段"]
+    C1 --> C2["打分<br/>Array<br/>[{name, score}]"]
+    C2 --> C3["过滤<br/>Top4<br/>score > 1.5"]
+
+    C3 --> D1["分析<br/>Object<br/>{gap, angle, diffs}"]
+    B1 --> D2["聚合<br/>step1+step2+step3"]
+    C3 --> D2
+    D1 --> D2
+
+    D2 --> E1["填充模板<br/>7 个 PRD 模块"]
+    E1 --> E2["推断指标<br/>北极星 + 3 关键指标"]
+    E2 --> E3["标注风险<br/>数据时效性 / 竞品遗漏"]
+
+    E3 --> F1["PRD-lite<br/>Markdown"]
+    E3 --> F2["竞品速览表<br/>Table"]
+    E3 --> F3["差异化分析<br/>Text"]
+
+    style A fill:#fb923c,color:#000
+    style F1 fill:#166534,color:#86efac
+    style F2 fill:#166534,color:#86efac
+    style F3 fill:#166534,color:#86efac
+    </div>
+  </div>
+
+  <!-- 图5: 三个项目架构对比 -->
+  <div class="diagram-card" id="diag5">
+    <h2>5. 三个项目架构演进</h2>
+    <p class="desc">技术栈递进：单步提示词 → RAG检索 → Agent多步链</p>
+    <div class="mermaid">
+graph LR
+    subgraph P1["项目1: 会议纪要提取"]
+        direction LR
+        P1A["提示词"] --> P1B["AI 提取"] --> P1C["表格输出"]
+    end
+
+    subgraph P2["项目2: 游戏心理学 RAG"]
+        direction LR
+        P2A["JSON 知识库<br/>10条理论"] --> P2B["关键词检索"] --> P2C["AI 生成建议"] --> P2D["表格输出"]
+    end
+
+    subgraph P3["项目3: AI PRD Agent"]
+        direction LR
+        P3A["JSON 竞品库<br/>35个产品"] --> P3B["Agent 四步链"]
+        P3B --> P3B1["拆解"]
+        P3B --> P3B2["搜索"]
+        P3B --> P3B3["分析"]
+        P3B --> P3B4["生成"]
+        P3B4 --> P3C["PRD 输出"]
+    end
+
+    P1 --> P2 --> P3
+
+    style P1 fill:#1e293b,color:#e2e8f0
+    style P2 fill:#1e293b,color:#e2e8f0
+    style P3 fill:#292524,color:#fafafa
+    style P3B fill:#fb923c,color:#000
+    </div>
+  </div>
+
+  <!-- 图6: 竞品矩阵 -->
+  <div class="diagram-card" id="diag6">
+    <h2>6. 本项目竞品矩阵</h2>
+    <p class="desc">5维度对比：AI PRD Writer vs 市场上现有方案</p>
+    <div class="mermaid">
+graph TB
+    subgraph Matrix["竞品矩阵: AI PRD 生成工具对比"]
+        direction TB
+
+        subgraph axes["评估维度"]
+            A1["竞品覆盖度"]
+            A2["生成速度"]
+            A3["结构化程度"]
+            A4["竞品分析能力"]
+            A5["PM领域定制"]
+        end
+
+        subgraph scores["各方案评分"]
+            S1["通用 AI Chat<br/>⭐⭐⭐⭐⭐ 覆盖<br/>⭐⭐⭐ 速度<br/>⭐⭐ 结构化<br/>⭐⭐ 竞品分析<br/>⭐ 定制"]
+            S2["Notion AI<br/>⭐⭐⭐ 覆盖<br/>⭐⭐⭐ 速度<br/>⭐⭐⭐⭐ 结构化<br/>⭐ 竞品分析<br/>⭐⭐ 定制"]
+            S3["手动搜索+写作<br/>⭐⭐⭐ 覆盖<br/>⭐ 速度<br/>⭐⭐ 结构化<br/>⭐⭐⭐ 竞品分析<br/>⭐⭐⭐ 定制"]
+            S4["本项目 v0.2<br/>⭐⭐⭐ 覆盖<br/>⭐⭐⭐⭐ 速度<br/>⭐⭐⭐⭐ 结构化<br/>⭐⭐⭐⭐ 竞品分析<br/>⭐⭐⭐⭐ 定制"]
+        end
+    end
+
+    style S4 fill:#fb923c,color:#000
+    style S1 fill:#1e293b,color:#e2e8f0
+    style S2 fill:#1e293b,color:#e2e8f0
+    style S3 fill:#1e293b,color:#e2e8f0
+    </div>
+  </div>
+
+  <div class="footer">
+    项目3: AI PRD + 竞品分析 Agent · v0.2 · 截图可用于面试材料
+  </div>
+</div>
+
+<script>
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'neutral',
+  flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' },
+  sequence: { useMaxWidth: true, showSequenceNumbers: false }
+});
+
+function screenshot() {
+  alert('按 Ctrl+Shift+S 或 右键图片 → "复制图像"\n\n推荐截图工具：Figma / Snipaste / 系统截图\n\n截图范围：每张白色卡片即为一张独立的图');
+}
+</script>
+</body>
+</html>

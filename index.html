@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI PRD + 竞品分析 Agent</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:#0c0a09; color:#fafafa; min-height:100vh; }
+.container { max-width:1000px; margin:0 auto; padding:24px 16px; }
+header { text-align:center; margin-bottom:28px; }
+header h1 { font-size:26px; background:linear-gradient(135deg,#fb923c,#fbbf24); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+header p { font-size:13px; color:#78716c; margin-top:4px; }
+
+.card { background:#1c1917; border-radius:12px; padding:20px; margin-bottom:16px; border:1px solid #292524; }
+.card h2 { font-size:15px; margin-bottom:12px; color:#d6d3d1; display:flex; align-items:center; gap:8px; }
+.step-num { display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px; border-radius:6px; font-size:12px; font-weight:700; }
+.step-active { background:#fb923c; color:#0c0a09; }
+.step-done { background:#166534; color:#86efac; }
+.step-wait { background:#292524; color:#78716c; }
+
+textarea, input[type="text"] { width:100%; background:#0c0a09; border:1px solid #292524; border-radius:8px; padding:14px; font-size:14px; color:#fafafa; resize:vertical; font-family:inherit; line-height:1.6; }
+textarea:focus, input:focus { outline:none; border-color:#fb923c; }
+textarea { min-height:80px; }
+.btn-row { display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; }
+button { padding:10px 20px; border:none; border-radius:8px; font-size:14px; cursor:pointer; font-weight:500; transition:.2s; }
+.btn-primary { background:linear-gradient(135deg,#ea580c,#fb923c); color:#fff; }
+.btn-primary:hover { box-shadow:0 4px 12px rgba(251,146,60,.3); }
+.btn-secondary { background:#292524; color:#d6d3d1; border:1px solid #44403c; }
+.btn-secondary:hover { background:#44403c; }
+button:disabled { opacity:.5; cursor:not-allowed; }
+
+.workflow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:16px; font-size:12px; color:#78716c; }
+.workflow .step { background:#1c1917; border:1px solid #292524; border-radius:8px; padding:6px 12px; white-space:nowrap; transition:.3s; }
+.workflow .step.highlight { border-color:#fb923c; box-shadow:0 0 8px rgba(251,146,60,.15); }
+.workflow .arrow { color:#44403c; }
+.status { font-size:12px; color:#78716c; margin-top:8px; min-height:18px; }
+
+table { width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }
+th, td { border:1px solid #292524; padding:8px 12px; text-align:left; vertical-align:top; }
+th { background:#1c1917; font-weight:600; color:#a8a29e; font-size:11px; }
+tr:hover td { background:#1e1b19; }
+.tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:500; }
+.tag-cat { background:rgba(251,146,60,.15); color:#fb923c; }
+.tag-str { background:rgba(52,211,153,.12); color:#34d399; }
+.tag-weak { background:rgba(248,113,113,.12); color:#f87171; }
+.tag-gap { background:rgba(96,165,250,.12); color:#60a5fa; }
+
+.prd-section { margin-top:16px; padding:14px; background:#13100e; border-radius:8px; border:1px solid #292524; }
+.prd-section h3 { font-size:13px; color:#fb923c; margin-bottom:8px; }
+.prd-section p, .prd-section li { font-size:13px; color:#d6d3d1; line-height:1.7; }
+.prd-section ul { padding-left:18px; }
+.prd-section ul li { margin-bottom:2px; }
+
+.stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.stat { background:#1c1917; padding:6px 12px; border-radius:6px; font-size:12px; border:1px solid #292524; }
+.stat span { font-weight:600; color:#fb923c; }
+.data-source { font-size:11px; color:#78716c; margin-top:4px; }
+.data-source code { background:#1c1917; padding:1px 5px; border-radius:3px; color:#a8a29e; }
+.footer { text-align:center; font-size:11px; color:#44403c; margin-top:24px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading { display:inline-block; width:14px; height:14px; border:2px solid #fb923c; border-top-color:transparent; border-radius:50%; animation:spin .6s linear infinite; margin-right:6px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>AI PRD + 竞品分析 Agent</h1>
+    <p>4步Agent链：拆解→竞品搜索→差异化分析→PRD生成 · 数据源：外部JSON</p>
+  </header>
+
+  <div class="card">
+    <h2><span class="step-num step-active">A</span> Agent 工作流</h2>
+    <div class="workflow" id="workflow">
+      <span class="step" id="ws1"> Step1 产品拆解</span>
+      <span class="arrow">→</span>
+      <span class="step" id="ws2"> Step2 竞品搜索</span>
+      <span class="arrow">→</span>
+      <span class="step" id="ws3"> Step3 差异化分析</span>
+      <span class="arrow">→</span>
+      <span class="step" id="ws4"> Step4 PRD生成</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>输入产品描述</h2>
+    <input type="text" id="input" placeholder="用一句话描述你要做的产品，例如：面向独立开发者的项目管理工具">
+    <div class="btn-row">
+      <button class="btn-primary" onclick="runAgent()">运行 Agent</button>
+      <button class="btn-secondary" onclick="loadDemo('dev')">示例：独立开发者工具</button>
+      <button class="btn-secondary" onclick="loadDemo('pet')">示例：宠物健康</button>
+      <button class="btn-secondary" onclick="loadDemo('edu')">示例：AI语言学习</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card" id="outputCard">
+    <h2>Agent 输出</h2>
+    <div id="output"><div style="text-align:center;padding:40px 0;color:#44403c;">输入产品描述并运行 Agent，查看4步执行结果</div></div>
+  </div>
+
+  <div class="footer">
+    数据源：competitors.json（9大领域 · 35个竞品）· 可替换为联网搜索API
+  </div>
+</div>
+
+<script>
+let COMPETITORS = [];
+let currentStep = 0;
+
+async function init() {
+  try {
+    const resp = await fetch('competitors.json');
+    COMPETITORS = await resp.json();
+    document.querySelector('.footer').innerHTML = '数据源：competitors.json（<strong>' + COMPETITORS.length + '个竞品</strong> · ' + [...new Set(COMPETITORS.map(c=>c.category))].length + '大领域）· 已加载外部JSON · 可替换为联网搜索API';
+  } catch(e) {
+    COMPETITORS = [];
+    document.querySelector('.footer').innerHTML = '⚠ 数据源加载失败，使用内置降级数据';
+  }
+}
+
+function loadDemo(type) {
+  const demos = {
+    dev: '我要做一个面向独立开发者的项目管理工具，让他们一个人也能管好多个项目',
+    pet: '做一个宠物健康管理App，用户上传宠物症状，AI判断是否需要就医',
+    edu: '做一个AI语言学习App，用对话方式帮用户练口语，纠正发音和语法'
+  };
+  document.getElementById('input').value = demos[type] || '';
+  document.getElementById('status').textContent = '示例已加载，点击"运行 Agent"';
+}
+
+function setStep(n) {
+  currentStep = n;
+  for (let i=1;i<=4;i++) {
+    const el = document.getElementById('ws'+i);
+    el.classList.remove('highlight');
+    if (i < n) { el.style.borderColor = '#166534'; el.style.color = '#86efac'; }
+    else if (i === n) { el.classList.add('highlight'); el.style.color = '#fb923c'; }
+    else { el.style.borderColor = '#292524'; el.style.color = '#78716c'; }
+  }
+}
+
+async function runAgent() {
+  const input = document.getElementById('input').value.trim();
+  if (!input) { alert('请输入产品描述'); return; }
+  if (COMPETITORS.length === 0) { alert('数据源未加载，请刷新页面重试'); return; }
+
+  const btn = document.querySelector('.btn-primary');
+  const status = document.getElementById('status');
+  btn.disabled = true;
+
+  // Step 1
+  setStep(1);
+  btn.innerHTML = '<span class="loading"></span>Step 1/4：拆解产品...';
+  status.textContent = '提取目标用户、使用场景、核心价值主张...';
+  await sleep(500);
+  const step1 = productDeconstruct(input);
+
+  // Step 2
+  setStep(2);
+  btn.innerHTML = '<span class="loading"></span>Step 2/4：搜索竞品...';
+  status.textContent = '从 competitors.json 检索' + COMPETITORS.length + '个竞品...';
+  await sleep(600);
+  const step2 = competitorSearch(step1);
+
+  // Step 3
+  setStep(3);
+  btn.innerHTML = '<span class="loading"></span>Step 3/4：分析差异化...';
+  status.textContent = '对比 ' + step2.length + ' 个竞品，寻找切入缝隙...';
+  await sleep(500);
+  const step3 = differentiation(step1, step2);
+
+  // Step 4
+  setStep(4);
+  btn.innerHTML = '<span class="loading"></span>Step 4/4：生成PRD...';
+  status.textContent = '按模板输出完整 PRD-lite...';
+  await sleep(600);
+  const step4 = generatePRD(input, step1, step2, step3);
+
+  renderOutput(input, step1, step2, step3, step4);
+  btn.disabled = false;
+  btn.textContent = '运行 Agent';
+  status.textContent = '完成 · 4步Agent链执行完毕 · 匹配' + step2.length + '个竞品';
+}
+
+function productDeconstruct(input) {
+  const patterns = [
+    { re: /面向(.{2,10})的/, field: 'user' },
+    { re: /给(.{2,10})(用|使|做|设计)/, field: 'user' },
+    { re: /帮(.{2,10})(解决|完成|实现|提高|提升)/, field: 'user' },
+    { re: /做一个?(.{2,20})(App|工具|平台|软件|系统|网站)/, field: 'product' },
+  ];
+
+  let user = '待确认', product = '', scene = '待确认', pain = '待确认';
+
+  for (const p of patterns) {
+    const m = input.match(p.re);
+    if (m && p.field === 'user') { user = m[1]; break; }
+  }
+  const prodMatch = input.match(/做(.{2,20})(App|工具|平台|软件|系统|网站|产品)/);
+  if (prodMatch) product = prodMatch[1] + prodMatch[2];
+
+  // Scene/pain inference
+  const sceneMap = {
+    '管理': {scene:'管理多个项目/任务时', pain:'一个人同时管多个项目，任务跟踪混乱'},
+    '宠物': {scene:'宠物出现异常症状时', pain:'不知道要不要去医院，小病跑医院费钱、大病拖着危险'},
+    '语言': {scene:'想练口语但没语言环境', pain:'没人和我说，口语越不练越差'},
+    '学习': {scene:'自学缺乏反馈', pain:'不知道自己说的对不对，没人纠正'},
+    '写作': {scene:'写作时需要素材和灵感', pain:'空白页恐惧，不知从何写起'},
+    '设计': {scene:'设计需要灵感和参考', pain:'反复改稿，没有参考标准'},
+    '健康': {scene:'身体不适需要初步判断', pain:'小毛病去不去医院，难以判断'},
+    '合同': {scene:'签合同时看不懂条款', pain:'请不起法务，担心被坑'},
+    '简历': {scene:'求职投简历时', pain:'投了很多没回复，不知道简历哪里不好'},
+    '笔记': {scene:'听课/读书/开会时', pain:'边记边漏，复习时看不懂自己的笔记'},
+    '社交': {scene:'想认识新朋友但缺乏契机', pain:'圈子窄，不知道去哪认识兴趣相投的人'},
+    '交易': {scene:'买卖二手物品时', pain:'怕被骗，信任成本高'},
+    '游戏': {scene:'聚会时想玩游戏缺主持', pain:'桌游规则记不住，没人愿意当主持'},
+    '内容': {scene:'想获取高质量信息', pain:'信息过载，不知道看什么'},
+    '电商': {scene:'在线购物时', pain:'商品太多不知道怎么选'},
+  };
+
+  for (const [key, val] of Object.entries(sceneMap)) {
+    if (input.includes(key)) { scene = val.scene; pain = val.pain; break; }
+  }
+
+  return { user, product: product || input, scene, pain, original: input };
+}
+
+function competitorSearch(step1) {
+  const input = step1.original + step1.product + step1.scene + step1.pain;
+  const scored = COMPETITORS.map(c => {
+    let score = 0;
+    for (const kw of c.keywords) {
+      if (input.includes(kw)) score += 3;
+    }
+    const text = c.name + c.position + c.strength + c.weakness;
+    for (const ch of input) {
+      if (text.includes(ch)) score += 0.1;
+    }
+    return { competitor: c, score };
+  });
+  scored.sort((a,b) => b.score - a.score);
+  return scored.filter(s => s.score > 1.5).slice(0, 4).map(s => s.competitor);
+}
+
+function differentiation(step1, competitors) {
+  if (competitors.length === 0) return { gap: '暂无直接竞品，这是蓝海机会', angle: '先发优势，快速占领用户心智', diffs: [] };
+  const diffs = competitors.map(c => ({
+    name: c.name,
+    weakness: c.weakness,
+    opportunity: '我们可以' + c.weakness.split('、')[0] + '方面做得更好'
+  }));
+  const gap = '竞品在' + competitors.map(c=>c.weakness.split('、')[0]).join('、') + '等方面存在短板';
+  const angle = '专注' + (step1.user||'目标用户') + '的细分需求，在' + (competitors[0]?.weakness?.split('、')[0]||'体验') + '上做到极致';
+  return { gap, angle, diffs };
+}
+
+function generatePRD(input, step1, step2, step3) {
+  const northStarMap = {
+    '管理': '周活跃项目数', '宠物': '月AI诊断次数', '语言': '月口语练习次数',
+    '学习': '周学习会话数', '写作': '月写作篇数', '设计': '月生成设计稿数',
+    '健康': '月健康咨询次数', '合同': '月合同审查份数', '简历': '月简历优化份数',
+  };
+  let metric = '周活跃用户数';
+  for (const [k, v] of Object.entries(northStarMap)) {
+    if (input.includes(k)) { metric = v; break; }
+  }
+  return { metric };
+}
+
+function renderOutput(input, step1, step2, step3, step4) {
+  let html = '';
+
+  // Step 1 result
+  html += '<div class="prd-section"><h3>Step 1 产品拆解</h3>';
+  html += '<ul><li>目标用户：' + step1.user + '</li><li>核心场景：' + step1.scene + '</li><li>用户痛点：' + step1.pain + '</li></ul></div>';
+
+  // Step 2 result
+  html += '<div class="prd-section"><h3>Step 2 竞品搜索 <span style="font-size:11px;color:#78716c">（数据源：competitors.json）</span></h3>';
+  if (step2.length === 0) {
+    html += '<p style="color:#78716c">未匹配到直接竞品——这是蓝海信号</p>';
+  } else {
+    html += '<table><thead><tr><th>竞品</th><th>定位</th><th>优势</th><th>劣势</th><th>切入机会</th></tr></thead><tbody>';
+    step2.forEach(c => {
+      html += '<tr><td><span class="tag tag-cat">' + c.name + '</span> <span style="font-size:10px;color:#78716c">' + c.category + '</span></td>';
+      html += '<td>' + c.position + '</td>';
+      html += '<td><span class="tag tag-str">' + c.strength.split('、')[0] + '</span></td>';
+      html += '<td><span class="tag tag-weak">' + c.weakness.split('、')[0] + '</span></td>';
+      html += '<td><span class="tag tag-gap">' + c.weakness.split('、')[0] + '方面做得更好</span></td></tr>';
+    });
+    html += '</tbody></table>';
+  }
+  html += '</div>';
+
+  // Step 3 result
+  html += '<div class="prd-section"><h3>Step 3 差异化分析</h3>';
+  html += '<p><strong>竞品短板：</strong>' + step3.gap + '</p>';
+  html += '<p><strong>切入角度：</strong>' + step3.angle + '</p>';
+  html += '</div>';
+
+  // Step 4 result — full PRD
+  html += '<div class="prd-section"><h3>Step 4 PRD-lite 输出</h3>';
+  html += '<p><strong>产品一句话：</strong>' + input + '</p>';
+  html += '<p><strong>目标用户：</strong>' + step1.user + '</p>';
+  html += '<p><strong>核心场景：</strong>' + step1.scene + '</p>';
+  html += '<p><strong>用户痛点：</strong>' + step1.pain + '</p>';
+  html += '<p><strong>北极星指标：</strong>' + step4.metric + '</p>';
+  html += '<p><strong>v0.1 最小方案：</strong>单用户核心流程跑通 + ' + (step2.length>0 ? step2.length + '个竞品差异化定位' : '蓝海先发验证') + '</p>';
+  html += '<p><strong>非目标：</strong>不做团队协作、不做多端同步、不做AI之外的功能堆叠</p>';
+  html += '<p><strong>风险：</strong>竞品数据来自静态JSON，需后续接入联网搜索保持时效性</p>';
+  html += '</div>';
+
+  document.getElementById('output').innerHTML = html;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+init();
+</script>
+</body>
+</html>
